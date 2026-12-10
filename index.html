@@ -1,0 +1,80 @@
+<div id="controls">
+  <button type="button" id="resetAllBtn">Reiniciar todas las casillas</button>
+</div>
+
+<div id="calendar"></div>
+
+<script>
+  const STORAGE_KEY = "advent_opened_days_v1";
+
+  // Obtiene el arreglo de días actualmente abiertos (no bloqueados)
+  function getOpenedDays() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Guarda el arreglo actualizado de días abiertos
+  function saveOpenedDays(daysArray) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(daysArray));
+  }
+
+  // Abre una casilla específica (sin bloquearla)
+  function openDay(dayNumber) {
+    const opened = getOpenedDays();
+    if (!opened.includes(dayNumber)) {
+      opened.push(dayNumber);
+      saveOpenedDays(opened);
+    }
+    renderCalendar();
+  }
+
+  // Cierra UNA casilla específica para que vuelva a verse cerrada, pero sigue disponible
+  function closeDay(dayNumber) {
+    const opened = getOpenedDays().filter((d) => d !== dayNumber);
+    saveOpenedDays(opened);
+    renderCalendar();
+  }
+
+  // Reinicia TODAS las casillas a estado cerrado (sin bloquear ninguna)
+  function resetAllDays() {
+    localStorage.removeItem(STORAGE_KEY);
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const container = document.getElementById("calendar");
+    const opened = getOpenedDays();
+    container.innerHTML = "";
+
+    for (let day = 1; day <= 24; day++) {
+      const isOpen = opened.includes(day);
+      const card = document.createElement("div");
+      card.className = isOpen ? "day-card is-open" : "day-card is-closed";
+
+      if (!isOpen) {
+        card.innerHTML = `
+          <span>Día ${day}</span>
+          <button type="button" onclick="openDay(${day})">Abrir casilla</button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="day-content">
+            <strong>Día ${day} abierto</strong>
+            <p>Aquí va el mensaje, foto o sorpresa del día ${day}.</p>
+          </div>
+          <button type="button" onclick="closeDay(${day})">Volver a cerrar</button>
+        `;
+      }
+
+      container.appendChild(card);
+    }
+  }
+
+  document.getElementById("resetAllBtn").addEventListener("click", resetAllDays);
+  renderCalendar();
+</script>
